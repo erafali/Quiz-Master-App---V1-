@@ -17,10 +17,10 @@ with app.app_context():
     db.create_all()
 @app.route('/')
 def index():
-    admin=Admin.query.filter_by(username='admineraf').first()
+    admin=Admin.query.filter_by(username='eraf@iitm.ac.in').first()
     # print(admin)
     if not admin:
-        admin = Admin(username='admineraf', password='eraf7896')
+        admin = Admin(username='eraf@iitm.ac.in', password='eraf7896')
         db.session.add(admin)
         db.session.commit()
     return render_template('mainpage.html') 
@@ -148,6 +148,55 @@ def delete_eraf_chapter(chapter_id):
     db.session.commit()
     return redirect(url_for('eraf_subject'))
 
+############quiz page by Eraf####################
+@app.route("/quiz", methods=['GET', 'POST'])
+def eraf_quiz():
+    quizes=Quiz.query.all()
+    # print(quiz)
+    chapters=Chapter.query.all()
+    # print(chapter)
+    # for chapter in chapters:    just for testing
+    #     print(chapter.id,chapter.chapter_title,chapter.quiz)
+    return render_template('eraf_quiz_page.html',quizes=quizes,chapters=chapters)
+
+@app.route("/add_quiz/<int:chapter_id>", methods=['GET', 'POST'])
+def add_new_quiz(chapter_id):
+    chapters = Chapter.query.get(chapter_id)
+    if request.method == 'POST':
+        quiz_title = request.form['quiz_title']
+        date_of_quiz = request.form['date_of_quiz']
+        time_of_quiz = request.form['time_of_quiz']
+        date_time_of_quiz = datetime.strptime(f"{date_of_quiz} {time_of_quiz}", "%Y-%m-%d %H:%M")
+        remarks = request.form['remarks']
+        quiz = Quiz(title=quiz_title, date_of_quiz=date_time_of_quiz, time_of_quiz=date_time_of_quiz, remarks=remarks, chapter_id=chapters.id)
+        db.session.add(quiz)
+        db.session.commit()
+        return redirect(url_for('eraf_quiz'))
+    return render_template('add_new_quiz.html', chapters=chapters)
+
+@app.route("/edit_quiz/<int:quiz_id>", methods=['GET', 'POST'])
+def edit_eraf_quiz(quiz_id):
+    quiz = Quiz.query.get(quiz_id)
+    if request.method == 'POST':
+        quiz.title = request.form['quiz_title']
+        date_of_quiz = request.form['date_of_quiz']
+        time_of_quiz = request.form['time_of_quiz']
+        date_time_of_quiz = datetime.strptime(f"{date_of_quiz} {time_of_quiz}", "%Y-%m-%d %H:%M")
+        quiz.date_of_quiz = date_time_of_quiz
+        quiz.time_of_quiz = date_time_of_quiz
+        quiz.remarks = request.form['remarks']
+        db.session.commit()
+        return redirect(url_for('eraf_quiz'))
+    return render_template('edit_same_quiz.html', quiz=quiz)
+
+@app.route("/delete_quiz/<int:quiz_id>")
+def delete_eraf_quiz(quiz_id):
+    quiz = Quiz.query.get(quiz_id)
+    db.session.delete(quiz)
+    db.session.commit()
+    return redirect(url_for('eraf_quiz'))
+
+################question page by Eraf####################
 
 if __name__ == '__main__':
     app.run(debug=True)

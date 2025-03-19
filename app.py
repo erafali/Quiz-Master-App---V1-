@@ -25,6 +25,14 @@ def index():
         db.session.commit()
     return render_template('mainpage.html') 
 
+@app.route('/admin')
+def admin_dashboard():
+    return render_template('admin_dashboard.html')
+
+@app.route('/user')
+def user_dashboard():
+    return render_template('user_dashboard.html')
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -38,7 +46,7 @@ def login():
             if admin:
                 if admin.username == username and admin.password == password:
                 # session['username'] = 'admin'
-                    return render_template('admin_dashboard.html')
+                    return redirect(url_for('admin_dashboard'))
                 else:
                     return "Invalid Username and password"
             # admin_password = Admin.query.filter_by(password=password).first()
@@ -46,7 +54,7 @@ def login():
             user = User.query.filter_by(username=username).first() 
             if user:
                 if user.username == username and user.password == password:
-                    return render_template('user_dashboard.html')
+                    return redirect(url_for('user_dashboard'))
                 else:
                     return "Invalid Username and password , Need to signup"
                  
@@ -195,8 +203,62 @@ def delete_eraf_quiz(quiz_id):
     db.session.delete(quiz)
     db.session.commit()
     return redirect(url_for('eraf_quiz'))
+############quiz view page by Eraf####################
+#############question page by Eraf####################
+@app.route('/view_quiz/<int:quiz_id>', methods=['GET', 'POST'])
+def view_eraf_quiz(quiz_id):
+    quiz = Quiz.query.get(quiz_id)
+    return render_template('view_same_quiz.html', quiz=quiz)
 
-################question page by Eraf####################
+@app.route('/add_question/<int:quiz_id>', methods=['GET', 'POST'])
+def add_new_question(quiz_id):
+    quiz = Quiz.query.get(quiz_id)
+    if request.method == 'POST':
+        question_title = request.form.get('question_title')
+        question_statement = request.form.get('question_statement')
+        option1 = request.form.get('option1')
+        option2 = request.form.get('option2')
+        option3 = request.form.get('option3')
+        option4 = request.form.get('option4')
+        correct_option = request.form.get('correct_option')
+        new_question = Question(
+            quiz_id=quiz_id,
+            question_title=question_title,
+            question_statement=question_statement,
+            option1=option1,
+            option2=option2,
+            option3=option3,
+            option4=option4,
+            correct_option=correct_option)
+        db.session.add(new_question)
+        db.session.commit()
+        return redirect(url_for('view_eraf_quiz', quiz_id=quiz_id))
+    return render_template('add_new_question.html', quiz=quiz)
+
+@app.route('/edit_question/<int:question_id>', methods=['GET', 'POST'])
+def edit_eraf_question(question_id):
+    question = Question.query.get(question_id)
+    if request.method == 'POST':
+        question.question_title = request.form.get('question_title')
+        question.question_statement = request.form.get('question_statement')
+        question.option1 = request.form.get('option1')
+        question.option2 = request.form.get('option2')
+        question.option3 = request.form.get('option3')
+        question.option4 = request.form.get('option4')
+        question.correct_option = request.form.get('correct_option')
+        db.session.commit()
+        return redirect(url_for('view_eraf_quiz', quiz_id=question.quiz_id))
+    return render_template('edit_same_question.html', question=question)
+
+@app.route('/delete_question/<int:question_id>')
+def delete_eraf_question(question_id):
+    question = Question.query.get(question_id)
+    db.session.delete(question)
+    db.session.commit()
+    return redirect(url_for('view_eraf_quiz', quiz_id=question.quiz_id))
+
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -8,13 +8,13 @@
 </head>
 <body class="bg-light">
 
-    <div class="container mt-4">
-        <h2 class="text-center mb-4">Quiz Management</h2>
+    <div class="container mt-4" class="card-header bg-primary text-white">
+        <h2 class="text-center mb-4" >Quiz Management</h2>
 
         {% for chapter in chapters %}
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5>Chapter ID: {{ chapter.id }} - {{ chapter.title }}</h5>
+                <h5 class="mb-0" style="color: #007BFF;">Chapter ID: {{ chapter.id }} - {{ chapter.chapter_title }}</h5>
                 <a href="/add_quiz/{{ chapter.id }}" class="btn btn-success btn-sm">Add Quiz</a>
             </div>
             <div class="card-body">
@@ -27,11 +27,14 @@
                                 <small class="text-muted">remarks: {{ quiz.remarks }}</small>
                             </div>
                             <div>
-                                <a href="/add_question/{{ quiz.id }}" class="btn btn-primary btn-sm">Add Question</a>
+                                <!-- <a href="view_quiz.html" class="btn btn-primary">View</a> -->
+                                <a href="/view_quiz/{{ quiz.id }}" class="btn btn-primary">View</a>
+                                <!-- <a href="/add_question/" class="btn btn-primary btn-sm">Add Question</a> -->
                                 <a href="/edit_quiz/{{ quiz.id }}" class="btn btn-warning btn-sm">Edit</a>
                                 <a href="/delete_quiz/{{ quiz.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this quiz?');">Delete</a>
                             </div>
                         </li>
+                        
                         {% endfor %}
                     </ul>
                 {% else %}

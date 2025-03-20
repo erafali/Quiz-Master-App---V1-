@@ -45,12 +45,13 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Correct Answer</label>
-                <select class="form-select" name="correct_option" required>
-                    <option value="{{ question.option1 }}" {% if question.correct_option == question.option1 %} selected {% endif %}>A</option>
-                    <option value="{{ question.option2 }}" {% if question.correct_option == question.option2 %} selected {% endif %}>B</option>
-                    <option value="{{ question.option3 }}" {% if question.correct_option == question.option3 %} selected {% endif %}>C</option>
-                    <option value="{{ question.option4 }}" {% if question.correct_option == question.option4 %} selected {% endif %}>D</option>
+                <label for="correct_option" class="form-label">Correct Option</label>
+                <select class="form-select" id="correct_option" name="correct_option" required>
+                    <option value="">Select Correct Option</option>
+                    <option value="option1">Option A</option>
+                    <option value="option2">Option B</option>
+                    <option value="option3">Option C</option>
+                    <option value="option4">Option D</option>
                 </select>
             </div>
 

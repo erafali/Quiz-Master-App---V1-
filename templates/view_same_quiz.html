@@ -13,6 +13,11 @@
     <h2 class="text-center">Quiz: {{ quiz.title }}</h2>
     <p class="text-center text-muted">{{ quiz.remarks }}</p>
 
+    <!-- Back to Quiz Button -->
+    <div class="text-start mb-3">
+        <a href="/quiz" class="btn btn-secondary">⬅ Back to Quiz</a>
+    </div>
+
     <div class="card mt-4">
         <div class="container mt-4">
             <!-- Modified Header Section -->
@@ -25,10 +30,7 @@
             <ul class="list-group">
                 {% for question in quiz.questions %}
                 <li class="list-group-item">
-                    <strong>Q{{ loop.index }}) {{ question.question_title }}</strong>
-                    <p>{{ question.question_statement }}</p>
-                    
-                    <!-- Options -->
+                    <strong>Q{{ loop.index }}) {{ question.question_statement }}</strong>
                     <ul>
                         <li>A) {{ question.option1 }}</li>
                         <li>B) {{ question.option2 }}</li>

@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 
 db=SQLAlchemy()
 
@@ -6,13 +7,10 @@ class Admin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(120), nullable=False)
-    # fullname = db.Column(db.String(120), nullable=False)
-    # qualification = db.Column(db.String(120), nullable=False)
-    # dob = db.Column(db.DateTime, nullable=False)
     users = db.relationship('User', backref='admin', cascade='all, delete')
 
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
+class User(db.Model, UserMixin):
+    user_id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(120), nullable=False)
     fullname = db.Column(db.String(120), nullable=False)
@@ -22,6 +20,8 @@ class User(db.Model):
     # is_active = db.Column(db.Boolean, default=True)
     # scores = db.relationship('Score', back_populates='user') 
     scores = db.relationship('Score', backref='user', cascade='all, delete')
+    def get_id(self):
+        return str(self.user_id) 
 
 
 class Subject(db.Model):
@@ -51,6 +51,8 @@ class Quiz(db.Model):
     # scores = db.relationship('Score', back_populates='quizees')
     # questions = db.relationship('Question', back_populates='quizes')
     questions = db.relationship('Question', backref='quiz', cascade='all, delete')
+    score = db.relationship('Score', backref='quiz', cascade='all, delete')
+
 
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -66,12 +68,12 @@ class Question(db.Model):
 
 class Score(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.user_id'), nullable=False)
     quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.id'), nullable=False)
     time_taken = db.Column(db.DateTime, nullable=False)
     total_score = db.Column(db.Integer, nullable=False)
     # completed = db.Column(db.Boolean, default=False)
     # user = db.relationship('User', back_populates='scores')
     # quizees = db.relationship('Quiz', back_populates='scores')
-    quizes = db.relationship('Quiz', backref='score')
+    # quizes = db.relationship('Quiz', backref='score')
    

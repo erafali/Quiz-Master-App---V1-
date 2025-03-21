@@ -1,7 +1,13 @@
-from flask import Flask, render_template, request, redirect, url_for,session
+from flask import Flask, render_template, request, redirect, url_for
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from datetime import datetime, timedelta
 from models import db,User, Score, Quiz, Chapter, Subject, Question,Admin
+
+
+import matplotlib.pyplot as plt
+import io
+import base64
+
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///erafdatabase.db'
@@ -285,6 +291,8 @@ def user_dashboard():
     
     # Convert scores into a dictionary {quiz_id: score}
     attempted_quizzes = {score.quiz_id: score.total_score for score in user_scores}
+    
+    # print(current_user.user_id)
 
     return render_template('user_dashboard.html', quizzes=quizzes, attempted_quizzes=attempted_quizzes)
 
@@ -294,9 +302,19 @@ def start_eraf_quiz(quiz_id):
     quiz = Quiz.query.get(quiz_id)
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
 
-    
+    # Fetch time_of_quiz from the database
+    time_of_quiz = quiz.time_of_quiz  # Assuming it's stored as a datetime object
+    # print(time_of_quiz)
+    # Extract hours and minutes
+    hours = time_of_quiz.hour
+    minutes = time_of_quiz.minute
+    # print(hours, minutes)
+    # Convert to total seconds
+    time = (hours * 3600) + (minutes * 60)
 
-    return render_template('eraf_start_quiz.html', quiz=quiz, questions=questions)
+    # print(f"Quiz Time: {hours} hours, {minutes} minutes ({time} seconds)")
+
+    return render_template('eraf_start_quiz.html', quiz=quiz, questions=questions, time=time)
 
 @app.route('/submit_quiz/<int:quiz_id>', methods=['POST'])
 @login_required
@@ -314,9 +332,52 @@ def submit_eraf_quiz(quiz_id):
     db.session.commit()
     return render_template('eraf_submit_quiz.html', quiz=quiz, total_score=total_score ,total_questions=len(questions)) 
 
+#########score of particular user#######
+
+# Route to display a user's scores with its old scores
+@app.route('/user_scores/<int:user_id>')
+@login_required  # If using authentication
+def user_scores(user_id):
+    if current_user.user_id != user_id:
+        return redirect(url_for('user_dashboard')) 
+
+    scores = Score.query.filter_by(user_id=user_id).all()
+
+    if not scores:
+        return redirect(url_for('user_dashboard'))
+    
+    
+
+    # durations = []
+    # for score in scores:
+    #     quiz = Quiz.query.get(score.quiz_id)  # Get the quiz separately
+    #     duration = score.time_taken - quiz.time_of_quiz  # Calculate duration
+    #     durations.append(duration)
+    # print(durations)
+    # Extract quiz titles and scores for chart
+    quiz_titles = [score.quiz.title for score in scores]
+    total_scores = [score.total_score for score in scores]
+
+    # Generate Summary Chart
+    img = io.BytesIO()
+    plt.figure(figsize=(6, 4))
+    plt.bar(quiz_titles, total_scores, color='skyblue')
+    plt.xlabel('Quiz Title')
+    plt.ylabel('Score')
+    plt.title('Quiz Performance Summary')
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.savefig(img, format='png')
+    img.seek(0)
+    chart_url = base64.b64encode(img.getvalue()).decode()
+
+    return render_template('eraf_user_score.html', scores=scores, chart_url=chart_url)
 
 
-
+@app.route('/user_profile')
+@login_required
+def eraf_user_profile():
+    return render_template('eraf_user_profile.html')
 
 if __name__ == '__main__':
     app.run(debug=True)

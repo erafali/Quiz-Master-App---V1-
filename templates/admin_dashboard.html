@@ -35,16 +35,17 @@
 </head>
 <body>
 
-    <!-- Navbar -->
+
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
-        <a class="navbar-brand fw-bold text-white" href="#">Admin Dashboard</a>
+        <a class="navbar-brand fw-bold text-white" href="/admin">Admin Dashboard</a>
         <div class="ms-auto">
-            <a href="#" class="me-3 text-decoration-none text-white">Profile</a>
-            <a href="#" class="text-decoration-none text-white">Logout</a>
+            <a href="/" class="me-3 text-decoration-none text-white">Home</a>
+            <a href="/admin_profile" class="me-3 text-decoration-none text-white">Profile</a>
+            <a href="/" class="text-decoration-none text-white">Logout</a>
         </div>
     </nav>
 
-    <!-- Dashboard Cards -->
+
     <div class="container dashboard-container">
         <div class="row g-4">
             <div class="col-md-4">
@@ -52,7 +53,7 @@
                     <div class="card-body">
                         <h5 class="card-title fw-bold">Manage Users</h5>
                         <p class="card-text text-muted">View, add, edit, or delete users.</p>
-                        <a href="#" class="btn btn-primary">Go to Users</a>
+                        <a href="/manage_users" class="btn btn-primary">Go to Users</a>
                     </div>
                 </div>
             </div>

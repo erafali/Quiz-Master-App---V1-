@@ -18,20 +18,20 @@
             box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.1);
             position: relative;
         }
-        /* Timer Styling */
+       
         .timer {
             font-size: 20px;
             font-weight: bold;
-            color: #007bff; /* Changed to blue */
+            color: #007bff; 
             text-align: right;
             margin-bottom: 10px;
         }
-        /* Question Styling */
+       
         h5 {
             font-weight: bold;
             margin-top: 15px;
         }
-        /* Button Styling */
+        
         .btn-primary {
             background-color: #007bff;
             border: none;
@@ -49,7 +49,7 @@
     <div class="container quiz-container">
         <h2 class="text-center">📖 {{ quiz.title }}</h2>
 
-        <!-- Timer Display -->
+        
         <div class="timer">⏳ Time Left: <span id="countdown"></span></div>
 
         <form id="quizForm" action="/submit_quiz/{{ quiz.id }}" method="POST">
@@ -80,9 +80,9 @@
         </form>
     </div>
 
-    <!-- JavaScript for Countdown Timer -->
+    
     <script>
-        let timeLeft = parseInt("{{ time | default(300) }}", 10); // Fetch the time variable from Flask
+        let timeLeft = parseInt("{{ time | default(300) }}", 10); 
 
         const countdownElem = document.getElementById("countdown");
         const quizForm = document.getElementById("quizForm");
@@ -90,18 +90,21 @@
         function updateTimer() {
             let minutes = Math.floor(timeLeft / 60);
             let seconds = timeLeft % 60;
-            countdownElem.textContent = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
-            
+            if (seconds < 10) {
+                countdownElem.textContent = minutes + ":0" + seconds;
+            } else {
+                countdownElem.textContent = minutes + ":" + seconds;
+            }            
             if (timeLeft === 0) {
                 alert("Time's up! Submitting your quiz.");
-                quizForm.submit(); // Auto-submit quiz
+                quizForm.submit(); 
             } else {
                 timeLeft--;
                 setTimeout(updateTimer, 1000);
             }
         }
 
-        updateTimer(); // Start the timer
+        updateTimer(); 
     </script>
 
 </body>

@@ -9,34 +9,49 @@
 <body class="bg-light">
 
     <div class="container mt-4">
-        <h2 class="text-center mb-4">Add Quiz for Chapter ID: {{ chapters.id }} - {{ chapters.chapter_title }}</h2>
+        <h2 class="text-center mb-4">Add New Quiz</h2>
 
-        <form action="/add_quiz/{{ chapters.id }}" method="POST">
+        <div class="text-start mb-3">
+            <a href="/quiz" class="btn btn-secondary">⬅ Back to Quiz</a>
+        </div>
+
+        <form action="/add_quiz" method="POST">
+           
             <div class="mb-3">
                 <label for="title" class="form-label">Quiz Title</label>
                 <input type="text" class="form-control" id="title" name="quiz_title" required>
             </div>
 
+           
             <div class="mb-3">
-                <label for="chapter_id" class="form-label">Chapter ID</label>
-                <input type="number" class="form-control" id="chapter_id" name="chapter_id" value="{{ chapters.id }}" readonly>
+                <label for="chapter_id" class="form-label">Select Chapter</label>
+                <select class="form-select" id="chapter_id" name="chapter_id" required>
+                    <option value="" disabled selected>Choose a chapter...</option>
+                    {% for chapter in chapters %}
+                        <option value="{{ chapter.id }}">{{ chapter.id }} - {{ chapter.chapter_title }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
+           
             <div class="mb-3">
                 <label for="date_of_quiz" class="form-label">Date of Quiz</label>
                 <input type="date" class="form-control" id="date_of_quiz" name="date_of_quiz" required>
             </div>
 
+           
             <div class="mb-3">
                 <label for="time_of_quiz" class="form-label">Time of Quiz</label>
                 <input type="time" class="form-control" id="time_of_quiz" name="time_of_quiz" value="00:00" required>
             </div>
 
+           
             <div class="mb-3">
                 <label for="remarks" class="form-label">Remarks</label>
                 <textarea class="form-control" id="remarks" name="remarks" rows="2" required></textarea>
             </div>
 
+         
             <button type="submit" class="btn btn-primary w-100">Save Quiz</button>
         </form>
     </div>

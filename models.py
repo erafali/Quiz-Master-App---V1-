@@ -17,8 +17,7 @@ class User(db.Model, UserMixin):
     qualification = db.Column(db.String(120), nullable=False)
     dob = db.Column(db.DateTime, nullable=False)
     admin_id = db.Column(db.Integer, db.ForeignKey('admin.id'), nullable=True)
-    # is_active = db.Column(db.Boolean, default=True)
-    # scores = db.relationship('Score', back_populates='user') 
+   
     scores = db.relationship('Score', backref='user', cascade='all, delete')
     def get_id(self):
         return str(self.user_id) 
@@ -28,7 +27,6 @@ class Subject(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     subject_title = db.Column(db.String(80), nullable=False)
     description = db.Column(db.String(120), nullable=False)
-    # chapters = db.relationship('Chapter', back_populates='subject')
     chapters = db.relationship('Chapter', backref='subject', cascade='all, delete')
     
 class Chapter(db.Model):
@@ -36,8 +34,6 @@ class Chapter(db.Model):
     chapter_title = db.Column(db.String(80), nullable=False)
     description = db.Column(db.String(120), nullable=False)
     subject_id = db.Column(db.Integer, db.ForeignKey('subject.id'), nullable=False)
-    # subject = db.relationship('Subject', back_populates='chapters')
-    # quiz = db.relationship('Quiz', back_populates='chapter')
     quiz = db.relationship('Quiz', backref='chapter', cascade='all, delete')
 
 class Quiz(db.Model):
@@ -47,9 +43,7 @@ class Quiz(db.Model):
     date_of_quiz = db.Column(db.DateTime, nullable=False)
     time_of_quiz = db.Column(db.DateTime, nullable=False)
     remarks = db.Column(db.String(120), nullable=False)
-    # chapter = db.relationship('Chapter', back_populates='quiz')
-    # scores = db.relationship('Score', back_populates='quizees')
-    # questions = db.relationship('Question', back_populates='quizes')
+    
     questions = db.relationship('Question', backref='quiz', cascade='all, delete')
     score = db.relationship('Score', backref='quiz', cascade='all, delete')
 
@@ -64,7 +58,6 @@ class Question(db.Model):
     option3 = db.Column(db.String(120), nullable=False)
     option4 = db.Column(db.String(120), nullable=False)
     correct_option = db.Column(db.String(120), nullable=False)
-    # quizes = db.relationship('Quiz', back_populates='questions')
 
 class Score(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -72,8 +65,4 @@ class Score(db.Model):
     quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.id'), nullable=False)
     time_taken = db.Column(db.DateTime, nullable=False)
     total_score = db.Column(db.Integer, nullable=False)
-    # completed = db.Column(db.Boolean, default=False)
-    # user = db.relationship('User', back_populates='scores')
-    # quizees = db.relationship('Quiz', back_populates='scores')
-    # quizes = db.relationship('Quiz', backref='score')
    

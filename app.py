@@ -3,20 +3,26 @@ from flask_login import LoginManager, login_user, login_required, logout_user, c
 from datetime import datetime, timedelta
 from models import db,User, Score, Quiz, Chapter, Subject, Question,Admin
 
-
+import matplotlib
 import matplotlib.pyplot as plt
 import io
 import base64
 
+import seaborn as sns
+import os
+matplotlib.use('Agg')
+
+
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///erafdatabase.db'
+
+app.config['CHART_FOLDER'] = os.path.join('static','charts')
+os.makedirs(app.config['CHART_FOLDER'], exist_ok=True)
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = 'your_secret_key'
-# app.config['PASSWORD_HASH'] = 'pass123' #what is password hash do? - it is a way to generate a hash value that is used to encrypt the password
-# app.config['SECRET_KEY'] = 'pass123' #what is secret key do? - in encryption it is a key that is used to encrypt the data
-# db = SQLAlchemy()
-# db.init_app(app)
+
 
 db.init_app(app)
 
@@ -33,7 +39,7 @@ with app.app_context():
 @app.route('/')
 def index():
     admin=Admin.query.filter_by(username='eraf@iitm.ac.in').first()
-    # print(admin)
+    
     if not admin:
         admin = Admin(username='eraf@iitm.ac.in', password='eraf7896')
         db.session.add(admin)
@@ -45,43 +51,45 @@ def admin_dashboard():
     return render_template('admin_dashboard.html')
 
 
+@app.route('/admin_profile')
+def admin_profile():
+    admin = Admin.query.filter_by(username='eraf@iitm.ac.in').first()
+    return render_template('admin_eraf_profile.html', admin=admin)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
+    error = None  
 
-        #user = User.query.filter_by(username=username).first()
-        if username and password:
-            admin = Admin.query.filter_by(username=username).first()
-            # print(admin)
-            if admin:
-                if admin.username == username and admin.password == password:
-                # session['username'] = 'admin'
-                    return redirect(url_for('admin_dashboard'))
-                else:
-                    return "Invalid Username and password"
-            # admin_password = Admin.query.filter_by(password=password).first()
-            # print(admin_password)
-            user = User.query.filter_by(username=username).first() 
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        if not username or not password:
+            error = "Please enter both username and password."
+            return render_template('login.html', error=error)
+
+        
+        admin = Admin.query.filter_by(username=username).first()
+        if admin:
+            if admin.password == password:  
+                return redirect(url_for('admin_dashboard'))
+            else:
+                error = "Invalid admin credentials."
+
+       
+        else:
+            user = User.query.filter_by(username=username).first()
             if user:
-                if user.username == username and user.password == password:
+                if user.password == password: 
                     login_user(user)
                     return redirect(url_for('user_dashboard'))
                 else:
-                    return "Invalid Username and password , Need to signup"
-                 
-            # user_password = User.query.filter_by(password=password).first()
-            # print(user_password)
-            
-            # session['username'] = username #what is session- it is a way to store data in the server
-            # session['user_id'] = user.id
-
+                    error = "Invalid username or password."
             else:
-                return 'Username and password not found, you need to signup'
-    
-    return render_template('login.html')
+                error = "Username not found. Please sign up."
+
+    return render_template('login.html', error=error)
+
 
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -110,11 +118,7 @@ def logout():
 @app.route('/subject', methods=['GET', 'POST'])
 def eraf_subject():
     subjects = Subject.query.all()
-    # just for testing 
-    # for subject in subjects:
-    #     print(subject.subject_title)
-    #     print(subject.description)
-    # just for testing
+   
     return render_template('eraf_subject_page.html', subjects=subjects)
 
 @app.route('/add_subject', methods=['GET', 'POST'])
@@ -150,7 +154,7 @@ def delete_eraf_subject(subject_id):
 @app.route('/add_chapter/<int:subject_id>', methods=['GET', 'POST'])
 def add_new_chapter(subject_id):
     subjects = Subject.query.get(subject_id)
-    # print(subjects)
+   
     if request.method == 'POST':
         chapter_title = request.form['chapter_title']
         description = request.form['description']
@@ -180,25 +184,28 @@ def delete_eraf_chapter(chapter_id):
 ############quiz page by Eraf####################
 @app.route("/quiz", methods=['GET', 'POST'])
 def eraf_quiz():
-    quizes=Quiz.query.all()
-    # print(quiz)
+    quizzes=Quiz.query.all()
     chapters=Chapter.query.all()
     subjects=Subject.query.all()
-    # print(chapter)
-    # for chapter in chapters:    just for testing
-    #     print(chapter.id,chapter.chapter_title,chapter.quiz)
-    return render_template('eraf_quiz_page.html',quizes=quizes,chapters=chapters,subjects=subjects)
+   
+    return render_template('eraf_quiz_page.html',quizzes=quizzes,chapters=chapters,subjects=subjects)
 
-@app.route("/add_quiz/<int:chapter_id>", methods=['GET', 'POST'])
-def add_new_quiz(chapter_id):
-    chapters = Chapter.query.get(chapter_id)
+@app.route("/add_quiz", methods=['GET', 'POST'])
+def add_new_quiz():
+    chapters=Chapter.query.all()
     if request.method == 'POST':
         quiz_title = request.form['quiz_title']
+        chapter_id = request.form['chapter_id']
         date_of_quiz = request.form['date_of_quiz']
         time_of_quiz = request.form['time_of_quiz']
         date_time_of_quiz = datetime.strptime(f"{date_of_quiz} {time_of_quiz}", "%Y-%m-%d %H:%M")
         remarks = request.form['remarks']
-        quiz = Quiz(title=quiz_title, date_of_quiz=date_time_of_quiz, time_of_quiz=date_time_of_quiz, remarks=remarks, chapter_id=chapters.id)
+
+        chapter = Chapter.query.get(chapter_id)
+        if chapter is None:
+            return "Error: Chapter does not exist", 400
+
+        quiz = Quiz(title=quiz_title, chapter_id=chapter_id, date_of_quiz=date_time_of_quiz, time_of_quiz=date_time_of_quiz, remarks=remarks)
         db.session.add(quiz)
         db.session.commit()
         return redirect(url_for('eraf_quiz'))
@@ -225,6 +232,9 @@ def delete_eraf_quiz(quiz_id):
     db.session.delete(quiz)
     db.session.commit()
     return redirect(url_for('eraf_quiz'))
+
+
+
 ############quiz view page by Eraf####################
 #############question page by Eraf####################
 @app.route('/view_quiz/<int:quiz_id>', methods=['GET', 'POST'])
@@ -284,15 +294,15 @@ def delete_eraf_question(question_id):
 @app.route('/user')
 @login_required
 def user_dashboard():
-    quizzes = Quiz.query.all()  # Fetch all quizzes
+    quizzes = Quiz.query.all()  
 
-    # Fetch user's attempted quizzes from the Score table
+   
     user_scores = Score.query.filter_by(user_id=current_user.user_id).all()
     
-    # Convert scores into a dictionary {quiz_id: score}
+   
     attempted_quizzes = {score.quiz_id: score.total_score for score in user_scores}
     
-    # print(current_user.user_id)
+   
 
     return render_template('user_dashboard.html', quizzes=quizzes, attempted_quizzes=attempted_quizzes)
 
@@ -302,18 +312,15 @@ def start_eraf_quiz(quiz_id):
     quiz = Quiz.query.get(quiz_id)
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
 
-    # Fetch time_of_quiz from the database
-    time_of_quiz = quiz.time_of_quiz  # Assuming it's stored as a datetime object
-    # print(time_of_quiz)
-    # Extract hours and minutes
+   
+    time_of_quiz = quiz.time_of_quiz  
+   
     hours = time_of_quiz.hour
     minutes = time_of_quiz.minute
-    # print(hours, minutes)
-    # Convert to total seconds
+   
     time = (hours * 3600) + (minutes * 60)
 
-    # print(f"Quiz Time: {hours} hours, {minutes} minutes ({time} seconds)")
-
+    
     return render_template('eraf_start_quiz.html', quiz=quiz, questions=questions, time=time)
 
 @app.route('/submit_quiz/<int:quiz_id>', methods=['POST'])
@@ -334,50 +341,181 @@ def submit_eraf_quiz(quiz_id):
 
 #########score of particular user#######
 
-# Route to display a user's scores with its old scores
 @app.route('/user_scores/<int:user_id>')
-@login_required  # If using authentication
+@login_required  
 def user_scores(user_id):
     if current_user.user_id != user_id:
         return redirect(url_for('user_dashboard')) 
 
-    scores = Score.query.filter_by(user_id=user_id).all()
+    userr = current_user.user_id
 
-    if not scores:
-        return redirect(url_for('user_dashboard'))
-    
-    
+   
+    subject_wise_quiz_attempts = {subject.subject_title: 0 for subject in Subject.query.all()}
+    scores_data = []  
 
-    # durations = []
-    # for score in scores:
-    #     quiz = Quiz.query.get(score.quiz_id)  # Get the quiz separately
-    #     duration = score.time_taken - quiz.time_of_quiz  # Calculate duration
-    #     durations.append(duration)
-    # print(durations)
-    # Extract quiz titles and scores for chart
-    quiz_titles = [score.quiz.title for score in scores]
-    total_scores = [score.total_score for score in scores]
+    quiz_attempts = Score.query.filter_by(user_id=userr).all()
 
-    # Generate Summary Chart
-    img = io.BytesIO()
-    plt.figure(figsize=(6, 4))
-    plt.bar(quiz_titles, total_scores, color='skyblue')
-    plt.xlabel('Quiz Title')
-    plt.ylabel('Score')
-    plt.title('Quiz Performance Summary')
-    plt.xticks(rotation=45, ha='right')
+    for attempt in quiz_attempts:
+        subject_title = attempt.quiz.chapter.subject.subject_title
+        subject_wise_quiz_attempts[subject_title] += 1
+        date_of_attempt = attempt.time_taken.strftime('%Y-%m-%d')
+        time_of_attempt = attempt.time_taken.strftime('%H:%M:%S')
+        scores_data.append({
+            "subject": subject_title,
+            "score": attempt.total_score,
+            "date": date_of_attempt,
+            "time": time_of_attempt
+        })
+
+   
+    plt.figure(figsize=(8, 5))
+    plt.bar(subject_wise_quiz_attempts.keys(), subject_wise_quiz_attempts.values(), color=['#007bff', '#28a745', '#dc3545'])
+    plt.xlabel('Subjects')
+    plt.ylabel('Number of Quizzes Attempted')
+    plt.title('Quiz Attempts by Subject')
+    plt.xticks(rotation=45)
     plt.tight_layout()
-    plt.savefig(img, format='png')
-    img.seek(0)
-    chart_url = base64.b64encode(img.getvalue()).decode()
+    bar_chart_path = os.path.join(app.config['CHART_FOLDER'], 'subject_wise_quiz_attempts.png')
+    plt.savefig(bar_chart_path)
+    plt.close()
 
-    return render_template('eraf_user_score.html', scores=scores, chart_url=chart_url)
-
-
+    return render_template(
+        'eraf_user_score.html', 
+        scores_data=scores_data, 
+        total_attempts=len(quiz_attempts), 
+        bar_chart_url=url_for('static', filename='charts/subject_wise_quiz_attempts.png')
+    )
 @app.route('/user_profile')
 @login_required
 def eraf_user_profile():
     return render_template('eraf_user_profile.html')
 
+
+###############search feature by Eraf################
+@app.route('/search_subject', methods=['GET'])
+def search():
+    query = request.args.get('query', '').strip()  
+    if query:
+        subjects = Subject.query.filter(Subject.subject_title.ilike(f"%{query}%")).all()
+
+    elif query == '':
+        return redirect(url_for('eraf_subject'))
+    else:
+        subjects = Subject.query.all() 
+    
+    return render_template('eraf_subject_page.html', subjects=subjects)
+
+@app.route('/search_quiz', methods=['GET'])
+def search_quiz():
+    query = request.args.get('query', '').strip()  
+
+    if query:
+        quizzes = Quiz.query.filter(Quiz.title.ilike(f"%{query}%")).all()
+
+    elif query == '':
+        return redirect(url_for('eraf_quiz'))
+    else:
+        quizzes = Quiz.query.all() 
+   
+
+    return render_template('eraf_quiz_page.html', quizzes=quizzes)
+
+
+
+###################manage user by eraf####################
+@app.route('/manage_users')
+def eraf_manage_users():
+    users = User.query.all()
+    return render_template('eraf_manage_users.html', users=users)
+
+@app.route('/search_user', methods=['GET'])
+def search_user():
+    query = request.args.get('query', '').strip()  
+    if query:
+        users = User.query.filter(User.username.ilike(f"%{query}%")).all()
+    elif query == '':
+        return redirect(url_for('eraf_manage_users'))
+    else:
+        users = User.query.all() 
+    return render_template('eraf_manage_users.html', users=users)
+
+
+
+@app.route('/user_summary')
+def user_summary():
+    subjects = Subject.query.all()
+
+    subject_wise_attempts = {}
+    for subject in subjects:
+        attempts = (
+            db.session.query(Score.user_id)
+            .join(Quiz, Quiz.id == Score.quiz_id)
+            .join(Chapter, Chapter.id == Quiz.chapter_id)
+            .filter(Chapter.subject_id == subject.id)
+            .count()
+        )
+        subject_wise_attempts[subject.subject_title] = attempts
+
+    # print(subject_wise_attempts)
+    subjects_wise_top_scorers = {}
+    for subject in subjects:
+        top_scorers = (
+            db.session.query(db.func.max(Score.total_score))
+            .join(Quiz, Quiz.id == Score.quiz_id)
+            .join(Chapter, Chapter.id == Quiz.chapter_id)
+            .filter(Chapter.subject_id == subject.id)
+            .all()
+        )
+        subjects_wise_top_scorers[subject.subject_title] = top_scorers[0][0]
+
+    print(subjects_wise_top_scorers)
+    
+    pie_labels =[]
+    pie_values = []
+
+    for subject, attempts in subject_wise_attempts.items():
+        if attempts > 0:
+            pie_labels.append(subject)
+            pie_values.append(attempts)
+    
+    bar_labels = []
+    bar_values = []
+
+    for subject, top_scorer in subjects_wise_top_scorers.items():
+        if top_scorer is not None:
+            bar_labels.append(subject)
+            bar_values.append(top_scorer)
+
+
+    plt.figure(figsize=(6, 4))
+    sns.barplot(x=bar_labels, y=bar_values)
+    plt.xlabel('Subject')
+    plt.ylabel('Top Scorer')
+    plt.title('Top Scorers by Subject')
+    bar_chart_path = os.path.join('static', 'bar_chart.png')
+    plt.savefig(bar_chart_path)
+    plt.close()
+
+    plt.figure(figsize=(6, 4))
+    plt.pie(pie_values, labels=pie_labels, autopct='%1.1f%%')
+    plt.axis('equal')
+    plt.title('Subject Wise User Attempts')
+    pie_chart_path = os.path.join('static', 'pie_chart.png')
+    plt.savefig(pie_chart_path)
+    plt.close()
+
+    bar_chart_url = url_for('static', filename='bar_chart.png')
+    pie_chart_url = url_for('static', filename='pie_chart.png')
+
+    return render_template('eraf_user_summary.html', bar_chart_url=bar_chart_url, pie_chart_url=pie_chart_url)
+
+
+
 if __name__ == '__main__':
     app.run(debug=True)
+
+
+
+
+
+

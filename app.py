@@ -346,6 +346,7 @@ def user_scores(user_id):
         time_of_attempt = attempt.time_taken.strftime('%H:%M:%S')
         scores_data.append({
             "subject": subject_title,
+            "quiz_title": attempt.quiz.title,
             "score": attempt.total_score,
             "date": date_of_attempt,
             "time": time_of_attempt

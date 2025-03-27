@@ -85,6 +85,7 @@
                 <thead class="table-primary">
                     <tr>
                         <th>Subject</th>
+                        <th>Quiz Title</th>
                         <th>Score</th>
                         <th>Date</th>
                         <th>Time</th>
@@ -94,6 +95,7 @@
                     {% for data in scores_data %}
                     <tr>
                         <td>{{ data.subject }}</td>
+                        <td>{{ data.quiz_title}}</td>
                         <td>{{ data.score }}</td>
                         <td>{{ data.date }}</td>
                         <td>{{ data.time }}</td>

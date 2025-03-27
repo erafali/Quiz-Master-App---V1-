@@ -86,7 +86,7 @@
                 {% for quiz in quizzes %}
                     <div class="col-md-6">
                         <div class="quiz-card mb-4">
-                            <h5 class="quiz-title">📚 {{ quiz.title }}</h5>
+                            <h5 class="quiz-title"><strong>📚 Quiz:</strong> {{ quiz.title }}</h5>
                             <p class="quiz-details"><strong>📘 Subject:</strong> {{ quiz.chapter.subject.subject_title }}</p>
                             <p class="quiz-details"><strong>📖 Chapter:</strong> {{ quiz.chapter.chapter_title }}</p>
                             <p class="quiz-details"><strong>📅 Date:</strong> {{ quiz.date_of_quiz.strftime('%Y-%m-%d') }}</p>

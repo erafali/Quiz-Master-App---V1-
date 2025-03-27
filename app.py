@@ -212,17 +212,21 @@ def add_new_quiz():
 @app.route("/edit_quiz/<int:quiz_id>", methods=['GET', 'POST'])
 def edit_eraf_quiz(quiz_id):
     quiz = Quiz.query.get(quiz_id)
+    chpaters=Chapter.query.all()
     if request.method == 'POST':
         quiz.title = request.form['quiz_title']
+        quiz.chapter_id = request.form['chapter_id']
+
         date_of_quiz = request.form['date_of_quiz']
         time_of_quiz = request.form['time_of_quiz']
+        
         date_time_of_quiz = datetime.strptime(f"{date_of_quiz} {time_of_quiz}", "%Y-%m-%d %H:%M")
         quiz.date_of_quiz = date_time_of_quiz
         quiz.time_of_quiz = date_time_of_quiz
         quiz.remarks = request.form['remarks']
         db.session.commit()
         return redirect(url_for('eraf_quiz'))
-    return render_template('edit_same_quiz.html', quiz=quiz)
+    return render_template('edit_same_quiz.html', quiz=quiz, chapters=chpaters)
 
 @app.route("/delete_quiz/<int:quiz_id>")
 def delete_eraf_quiz(quiz_id):

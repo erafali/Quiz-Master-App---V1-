@@ -18,6 +18,17 @@
                         <label for="quiz_title" class="form-label">Quiz Title</label>
                         <input type="text" id="quiz_title" name="quiz_title" class="form-control" value="{{ quiz.title }}" required>
                     </div>
+
+                    <div class="mb-3">
+                        <label for="chapter_id" class="form-label">Select Chapter</label>
+                        <select id="chapter_id" name="chapter_id" class="form-select" required>
+                            <option value="" disabled selected>Select a chapter</option>
+                            {% for chapter in chapters %}
+                                <option value="{{ chapter.id }}">{{ chapter.id }} - {{ chapter.chapter_title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
                     <div class="mb-3">
                         <label for="date_of_quiz" class="form-label">Date of Quiz</label>
                         <input type="date" id="date_of_quiz" name="date_of_quiz" class="form-control" value="{{ quiz.date_of_quiz.strftime('%Y-%m-%d') }}" required>

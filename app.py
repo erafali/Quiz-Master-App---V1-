@@ -302,7 +302,6 @@ def user_dashboard():
 def start_eraf_quiz(quiz_id):
     quiz = Quiz.query.get(quiz_id)
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
-    print(questions)
     if questions == []:
         return render_template("eraf_error.html", message="No questions available for this quiz.")
     time_of_quiz = quiz.time_of_quiz  
